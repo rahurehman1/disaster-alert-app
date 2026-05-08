@@ -2,21 +2,17 @@
 
 ## Step 1: Environment Configuration
 
-1. Create a `.env` file in the project root (copy from `.env.example`)
-2. Add your Supabase credentials:
+1. Create a `.env` file in the project root.
+2. Point the mobile app to your API server:
    ```
-   EXPO_PUBLIC_SUPABASE_URL=your_supabase_project_url
-   EXPO_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+   EXPO_PUBLIC_API_URL=http://localhost:4000
    ```
 
-## Step 2: Supabase Database Setup
+## Step 2: Backend (MongoDB) Setup
 
-1. Go to your Supabase project dashboard
-2. Open the SQL editor
-3. Run the migration files in order:
-   - `001_create_disaster_alert_schema` - Creates all tables and indexes
-   - `002_create_rls_policies` - Sets up Row Level Security
-   - `003_seed_sample_data` - Populates sample data
+1. Ensure MongoDB is running (local or hosted).
+2. In `server/`, create a `.env` file (copy from `server/.env.example` if present).
+3. Configure MongoDB connection and JWT secret in `server/.env`.
 
 ## Step 3: Install Dependencies
 
@@ -26,13 +22,23 @@ npm install
 
 The project includes:
 - React Native & Expo
-- @supabase/supabase-js for database
 - lucide-react-native for icons
 - expo-location for GPS
 - expo-notifications for alerts
 - And all other required packages
 
 ## Step 4: Run the Application
+
+### Run the backend
+
+From the `server/` folder:
+
+```bash
+npm install
+npm run dev
+```
+
+### Run the mobile app
 
 ```bash
 npm run dev
@@ -90,31 +96,18 @@ This will start the Expo development server. You can then:
 
 ## Step 6: Database Tips
 
-### Adding Custom Data
+### Adding / Viewing Data
 
-Use Supabase dashboard SQL editor to insert test data:
-
-```sql
-INSERT INTO disaster_alerts (title, description, category, severity, latitude, longitude, radius_km)
-VALUES ('Test Alert', 'Test description', 'fire', 'high', 28.6139, 77.2090, 5);
-```
-
-### Viewing Data
-
-Check Supabase dashboard Table Editor to:
-- View all records
-- Edit or delete entries
-- Monitor RLS enforcement
-- Check authentication logs
+Use MongoDB Compass or your preferred MongoDB client to view and edit collections used by the backend.
 
 ## Troubleshooting
 
-### Issue: Can't connect to Supabase
+### Issue: Can't connect to backend
 **Solution:**
-- Verify credentials in `.env`
-- Check Supabase project is active
+- Verify `EXPO_PUBLIC_API_URL` in root `.env`
+- Ensure `server/` is running
 - Ensure internet connection
-- Clear cache: `rm -rf .expo`
+- Restart with cleared cache: `npx expo start -c`
 
 ### Issue: Location permission denied
 **Solution:**
@@ -125,16 +118,15 @@ Check Supabase dashboard Table Editor to:
 
 ### Issue: No sample data visible
 **Solution:**
-- Run seed migration in Supabase
+- Run backend seed (if provided) or create data in MongoDB
 - Refresh app or clear cache
-- Check RLS policies allow selection
+- Check backend logs for errors
 
 ### Issue: Can't sign in
 **Solution:**
 - Verify email/password are correct
 - Check internet connection
-- Ensure profile was created during signup
-- Check Supabase auth logs
+- Check backend logs
 
 ## Development Tips
 
@@ -180,7 +172,6 @@ Check Supabase dashboard Table Editor to:
 
 - [Expo Documentation](https://docs.expo.dev)
 - [React Native Docs](https://reactnative.dev)
-- [Supabase Docs](https://supabase.com/docs)
 - [Expo Router Guide](https://docs.expo.dev/routing/introduction/)
 
 ## Support

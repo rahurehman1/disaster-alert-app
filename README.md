@@ -1,10 +1,10 @@
 # Disaster Alert & Rescue App
 
-Disaster Alert & Rescue is a full-stack mobile application built with **React Native (Expo)**. It provides real-time disaster alerts, SOS emergency requests, live location tracking, and communication between victims, rescue teams, and administrators.
+Disaster Alert & Rescue is a full-stack mobile application built with **React Native (Expo)**. It provides disaster alerts, SOS emergency requests, live location tracking, and communication between victims, rescue teams, and administrators.
 
 This repository contains:
 - The **mobile app** (Expo Router) in the project root
-- An optional **local API server** in `server/` (Express + MongoDB)
+- The **API server** in `server/` (Express + MongoDB)
 
 ## Features
 
@@ -34,8 +34,7 @@ This repository contains:
 
 ### Technical Features
 
-- Real-time Supabase database integration
-- Row-Level Security (RLS) policies for data protection
+- Token-based authentication
 - Role-based access control
 - Location services integration
 - Push notifications ready
@@ -47,8 +46,7 @@ This repository contains:
 
 - **Mobile**: React Native, Expo, Expo Router, TypeScript
 - **Maps/Location**: `react-native-maps`, `expo-location`
-- **Backend (primary)**: Supabase (Auth + Database + Realtime)
-- **Backend (optional/local)**: Express, MongoDB, Mongoose (`server/`)
+- **Backend**: Express, MongoDB, Mongoose (`server/`)
 
 ## Project Structure
 
@@ -106,8 +104,7 @@ project/
 
 - Node.js (LTS recommended) and npm
 - Expo Go app (for running on a physical device) or Android/iOS emulator
-- Supabase account + project (for Auth/DB/Realtime)
-- (Optional) MongoDB (only if you want to run `server/`)
+- MongoDB (local or hosted)
 
 ### Installation
 
@@ -118,10 +115,9 @@ npm install
 
 2. Configure environment variables (mobile app):
    - Create a `.env` file in the project root.
-   - Add your Supabase credentials:
+   - Point the app to your API server:
 ```bash
-EXPO_PUBLIC_SUPABASE_URL=your_supabase_project_url
-EXPO_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+EXPO_PUBLIC_API_URL=http://localhost:4000
 ```
 
 3. Start the app:
@@ -133,11 +129,11 @@ npm run dev
 - Scan the QR code using **Expo Go**
 - Or run on an emulator (Android Studio/Xcode setup required)
 
-For a more detailed setup guide (including Supabase migrations/seed), see `SETUP.md`.
+For a more detailed setup guide (including server env + seed), see `SETUP.md`.
 
-### (Optional) Run the local backend (`server/`)
+### Run the backend (`server/`)
 
-If you want to run the local API backend (Express + MongoDB):
+The mobile app expects the backend to be running.
 
 1. Install server dependencies:
 ```bash
@@ -155,44 +151,11 @@ Default API base URL: `http://localhost:4000`
 
 ## Database Schema
 
-The application uses 8 main tables in Supabase:
-
-### `profiles`
-- User profile information (id, email, full_name, phone_number, role, avatar_url)
-- Extends Supabase auth.users
-
-### `disaster_alerts`
-- Active disaster alerts (title, description, category, severity, location, radius)
-- Categories: flood, earthquake, fire, accident, storm
-- Severities: low, medium, high, critical
-
-### `sos_requests`
-- Emergency SOS requests from victims
-- Fields: user_id, danger_type, description, location, phone, status, assigned_to
-
-### `location_tracking`
-- Real-time GPS location updates for active SOS requests
-- Fields: sos_request_id, user_id, latitude, longitude, accuracy, timestamp
-
-### `volunteers`
-- Volunteer registration and skills
-- Fields: user_id, skills[], availability, verified
-
-### `rescue_centers`
-- Physical rescue facilities and safe zones
-- Fields: name, type, location, phone, capacity, occupancy, status
-
-### `chat_messages`
-- Communication between victims and rescue teams
-- Fields: sos_request_id, sender_id, message, created_at
-
-### `notifications`
-- Push notification log
-- Fields: user_id, title, body, type, data, read status
+The backend stores data in MongoDB collections (see `server/src/models/`).
 
 ## Authentication
 
-The app uses Supabase email/password authentication with three roles:
+The app uses email/password authentication with three roles:
 
 - **public_user**: Regular users who can send SOS requests
 - **rescue_team**: Team members who respond to SOS requests
@@ -202,7 +165,6 @@ The app uses Supabase email/password authentication with three roles:
 
 ### Real-Time Disaster Alerts
 - Automatic display of active alerts
-- Real-time updates using Supabase subscriptions
 - Color-coded severity levels
 - Map location display
 
@@ -227,11 +189,10 @@ The app uses Supabase email/password authentication with three roles:
 
 ## Security
 
-- Row-Level Security (RLS) policies enforce data access controls
+- API routes are protected using JWT authentication
 - Users can only access their own data
 - Rescue teams can only view assigned SOS requests
-- Admins have full system access
-- All sensitive operations verified through RLS policies
+- Admins have elevated system access
 
 ## Sample Data
 
@@ -240,7 +201,7 @@ The app automatically seeds sample data on first load:
 - 6 rescue centers with operational status
 - Test locations in Delhi region
 
-Test credentials can be created by signing up with the app.
+Test credentials can be created by signing up with the app, or using the backend seed (see `server/README.md`).
 
 ## Development
 
@@ -293,10 +254,10 @@ Apply migrations from the Supabase dashboard.
 - Check device settings
 - Restart the app after granting permission
 
-**Unable to connect to Supabase:**
-- Verify environment variables
-- Check Supabase project status
-- Ensure internet connectivity
+**Unable to connect to API server:**
+- Verify `EXPO_PUBLIC_API_URL` in `.env`
+- Ensure `server/` is running
+- If using Expo Go on a phone, make sure your base URL uses your PC IP (not `localhost`)
 
 **Typecheck errors:**
 - Run: `npm install @types/node`
