@@ -278,9 +278,6 @@ Apply migrations from the Supabase dashboard.
 - `npm run dev` - start Express server
 - `npm run start` - start Express server
 
-## License
-
-No license has been specified yet. If you plan to publish on GitHub, add a `LICENSE` file (for example, MIT) and update this section accordingly.
 
 ## Support
 
